@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>RWMP-Client</AssemblyName>
+    <RootNamespace>RwmpClient</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- The server's packet handlers are found through reflection -->
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\mod\Source\Common\Common.csproj" />
+    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.3" />
+    <EmbeddedResource Include="web\index.html" LogicalName="index.html" />
+  </ItemGroup>
+
+</Project>

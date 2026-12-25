@@ -1,0 +1,4 @@
+[submodule "mod"]
+	path = mod
+	url = https://github.com/Patrick1916/RWMP-Desyncless.git
+	branch = separate-colonies

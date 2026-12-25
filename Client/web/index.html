@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RWMP-Client</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f4f1ea, #1d1b18); --panel: light-dark(#fffdf8, #282521); --line: light-dark(#d9d2c3, #403b34);
+    --text: light-dark(#2b2721, #ece6da); --muted: light-dark(#6d6558, #a89f8f);
+    --accent: light-dark(#8a4b1f, #e0a066); --on-accent: light-dark(#fff, #221a12);
+    --good: light-dark(#3c7a3a, #8cc587); --bad: light-dark(#a8322a, #ee938a);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: .92rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  .row + .row, .row + p, p + .row { margin-top: 12px; }
+  label { display: grid; gap: 4px; font-size: .92rem; flex: 1 1 150px; min-width: 0; }
+  label.wide { flex-basis: 100%; }
+  input, select { font: inherit; padding: 8px 10px; width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
+  button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+  button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 8px 12px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; font-size: .88rem; color: var(--muted); border-top: 0; }
+  .on { color: var(--good); } .error { color: var(--bad); }
+  code { font-size: 1rem; user-select: all; }
+  pre { margin: 12px 0 0; max-height: 260px; overflow: auto; font-size: .82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>RWMP-Client</h1>
+    <button id="quit">Client beenden</button>
+  </header>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="runningBox" hidden>
+    <h2>„<span id="world"></span>“ läuft</h2>
+    <p>Verbindet euch im Spiel unter <strong>Multiplayer → Direkt</strong> mit einer dieser Adressen:<br><span id="addresses"></span></p>
+    <p class="muted">Wer auf diesem PC spielt, nimmt <code id="localAddress"></code>. Über das Internet braucht dein Freund deine öffentliche IP-Adresse, und der Port muss im Router als UDP freigegeben sein.</p>
+    <button id="stop">Beenden und speichern</button>
+  </section>
+
+  <section id="colonyBox" hidden>
+    <h2>Kolonien</h2>
+    <p id="noColonies" class="muted">Noch hat sich niemand verbunden.</p>
+    <div class="table"><table id="colonies" hidden>
+      <thead><tr><th>Spieler</th><th>Status</th><th>Fraktion</th><th>Siedlungen</th><th>Karawanen</th><th>Laufzeit</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section id="startBox" hidden>
+    <h2>Welt starten</h2>
+    <form id="startForm">
+      <div class="row">
+        <label class="wide">Welt <select id="worldSelect"></select></label>
+        <label>Port (UDP) <input id="port" type="number" min="1" max="65535" required></label>
+        <label>Passwort (optional) <input id="password" maxlength="100" autocomplete="off"></label>
+        <label>Höchstens Spieler <input id="maxPlayers" type="number" min="1" max="21" required></label>
+      </div>
+      <div class="row"><button class="main">Starten</button></div>
+    </form>
+  </section>
+
+  <section id="createBox" hidden>
+    <h2>Neue Welt aus einem Spielstand</h2>
+    <p class="muted">Hoste die Welt vorher einmal im Spiel mit „Multifaction“ und „Getrennte Kolonien“ und speichere sie dort.</p>
+    <form id="createForm">
+      <div class="row">
+        <label class="wide">Spielstand <select id="save"></select></label>
+        <label class="wide" id="savePathRow">Pfad zum Spielstand <input id="savePath" placeholder="…/MpReplays/Meine Welt.zip"></label>
+        <label>Name der Welt <input id="name" maxlength="40" required></label>
+        <label>Spielername des Besitzers <input id="owner" maxlength="15" required></label>
+      </div>
+      <p class="muted">Der Besitzer bekommt die Kolonie aus dem Spielstand. Alle anderen gründen beim ersten Beitritt eine eigene.</p>
+      <div class="row"><button class="main">Welt anlegen</button></div>
+    </form>
+  </section>
+
+  <section>
+    <details><summary>Protokoll</summary><pre id="log"></pre></details>
+  </section>
+</main>
+<script>
+const token = "{{token}}";
+const $ = id => document.getElementById(id);
+let state, busy = false, closed = false;
+
+function showError(text) {
+  $("error").textContent = text || "";
+  $("error").hidden = !text;
+}
+
+async function call(method, path, body) {
+  const response = await fetch(path, {
+    method,
+    headers: { "X-Rwmp-Token": token, ...(body && { "Content-Type": "application/json" }) },
+    body: body && JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (response.status === 403) throw new Error("Der Client wurde neu gestartet. Bitte lade die Seite neu.");
+  if (!response.ok) throw new Error(result.error || "Unbekannter Fehler (" + response.status + ")");
+  return result;
+}
+
+async function act(action) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  try { showError(); await action(); await refresh(); }
+  catch (e) { showError(e.message); }
+  finally {
+    busy = false;
+    document.querySelectorAll("button").forEach(b => b.disabled = closed);
+  }
+}
+
+// Leaves a select alone unless its options changed, so that it doesn't close while in use
+function setOptions(select, options) {
+  const key = JSON.stringify(options);
+  if (select.dataset.key === key) return false;
+  const previous = select.dataset.key && select.value;
+  select.dataset.key = key;
+  select.replaceChildren(...options.map(([value, text]) => new Option(text, value)));
+  if (options.some(o => o[0] === previous)) select.value = previous;
+  return true;
+}
+
+function cell(text, className) {
+  const td = document.createElement("td");
+  td.textContent = text;
+  if (className) td.className = className;
+  return td;
+}
+
+function fillSettings() {
+  const world = state.worlds.find(w => w.name === $("worldSelect").value);
+  if (!world) return;
+  $("port").value = world.port;
+  $("password").value = world.password;
+  $("maxPlayers").value = world.maxPlayers;
+}
+
+function render() {
+  $("runningBox").hidden = $("colonyBox").hidden = !state.running;
+  $("startBox").hidden = state.running || !state.worlds.length;
+  $("createBox").hidden = state.running;
+
+  if (state.running) {
+    $("world").textContent = state.world;
+    $("localAddress").textContent = "127.0.0.1:" + state.port;
+    $("addresses").replaceChildren(...state.addresses.flatMap((a, i) => {
+      const code = document.createElement("code");
+      code.textContent = a + ":" + state.port;
+      return i ? [", ", code] : [code];
+    }));
+
+    $("noColonies").hidden = state.colonies.length > 0;
+    $("colonies").hidden = !state.colonies.length;
+    $("colonies").tBodies[0].replaceChildren(...state.colonies.map(c => {
+      const tr = document.createElement("tr");
+      const status = c.online ? "online" : c.loading ? "lädt" : "offline";
+      tr.append(
+        cell(c.player), cell(status, c.online ? "on" : ""), cell(c.faction || (c.founded ? "–" : "noch nicht gegründet")),
+        cell(c.settlements.join(", ") || "–"), cell(c.caravans),
+        cell(c.playedHours.toLocaleString("de", { maximumFractionDigits: 1 }) + " h"));
+      return tr;
+    }));
+  }
+
+  if (setOptions($("worldSelect"), state.worlds.map(w => [w.name, w.name]))) fillSettings();
+
+  setOptions($("save"), [
+    ...state.saves.map(s => [s.path, s.name + " (" + new Date(s.changed).toLocaleString("de", { dateStyle: "medium", timeStyle: "short" }) + ")"]),
+    ["", "Anderer Pfad …"]
+  ]);
+  $("savePathRow").hidden = $("save").value !== "";
+
+  const log = $("log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 10;
+  log.textContent = state.log.join("\n");
+  if (atEnd) log.scrollTop = log.scrollHeight;
+}
+
+async function refresh() {
+  if (closed) return;
+  state = await call("GET", "/api/state");
+  render();
+}
+
+$("worldSelect").onchange = fillSettings;
+$("save").onchange = render;
+$("startForm").onsubmit = e => {
+  e.preventDefault();
+  const world = $("worldSelect").value;
+  act(async () => {
+    await call("POST", "/api/settings", { world, port: +$("port").value, password: $("password").value, maxPlayers: +$("maxPlayers").value });
+    await call("POST", "/api/start", { world });
+  });
+};
+$("createForm").onsubmit = e => {
+  e.preventDefault();
+  const name = $("name").value.trim();
+  act(async () => {
+    await call("POST", "/api/create", { name, save: $("save").value || $("savePath").value.trim(), owner: $("owner").value.trim() });
+    await refresh();
+    $("worldSelect").value = name;
+    fillSettings();
+  });
+};
+$("stop").onclick = () => act(() => call("POST", "/api/stop"));
+$("quit").onclick = () => act(async () => {
+  await call("POST", "/api/quit");
+  closed = true;
+  document.querySelector("main").innerHTML = "<h1>RWMP-Client</h1><p>Der Client wurde beendet, alle Kolonien sind gespeichert. Du kannst diese Seite schließen.</p>";
+});
+
+setInterval(() => {
+  if (!busy && !closed) refresh().then(() => { if (lost) { lost = false; showError(); } }, e => {
+    lost = true;
+    showError(e instanceof TypeError ? "Der Client läuft nicht mehr." : e.message);
+  });
+}, 2000);
+let lost = false;
+act(async () => {});
+</script>
+</body>
+</html>
