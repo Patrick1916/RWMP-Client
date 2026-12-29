@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -27,7 +27,29 @@ jobs:
           dotnet publish Client -c Release -r win-x64 --self-contained
           -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
 
+      # Client and mod need the same protocol version, so the matching mod is attached as well
+      - name: Build mod
+        working-directory: mod
+        run: |
+          dotnet build Source/ -c Release
+          dotnet test Source/Tests/ -c Release --no-build
+
+      - name: Package mod
+        working-directory: mod
+        run: |
+          sed -i 's#<name>Multiplayer</name>#<name>Multiplayer [Desyncless]</name>#' About/About.xml
+          mkdir -p ../package/RWMP-Desyncless
+          cp -r About 1.7 Colonies Defs Languages Textures LoadFolders.xml LICENSE ../package/RWMP-Desyncless/
+          rm -rf ../package/RWMP-Desyncless/Languages/.git
+
       - uses: actions/upload-artifact@v4
         with:
           name: RWMP-Client-win-x64
           path: publish
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RWMP-Desyncless-1.7
+          path: package
+          if-no-files-found: error

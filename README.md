@@ -10,6 +10,13 @@ Jeder Spieler berechnet in seinem Spiel nur seine eigene Kolonie. Der Client lä
 
 **Stand:** Der Client und der Server-Teil sind mit simulierten Spielern getestet, aber noch nicht zusammen mit dem Spiel.
 
+## Herunterladen
+
+Jeder Stand wird auf GitHub gebaut. Unter [Actions](https://github.com/Patrick1916/RWMP-Client/actions/workflows/build.yml?query=branch%3Amain+is%3Asuccess) den obersten Lauf öffnen und unten bei „Artifacts“ beides laden (dafür muss man bei GitHub angemeldet sein):
+
+- `RWMP-Client-win-x64`: der Client. Entpacken und `RWMP-Client.exe` starten.
+- `RWMP-Desyncless-1.7`: die passende Mod. Den Ordner `RWMP-Desyncless` in den `Mods`-Ordner von RimWorld entpacken.
+
 ## Benutzen
 
 1. Im Spiel eine Welt mit **Multifaction** und **Getrennte Kolonien** hosten und speichern.
