@@ -97,7 +97,7 @@ public class WebUi
                     "GET /api/state" => await State(),
                     "POST /api/create" => Do(() => worlds.Create(Text(body, "name").Trim(), Text(body, "save"), Text(body, "owner"))),
                     "POST /api/settings" => Do(() => worlds.SaveSettings(
-                        Text(body, "world"), Number(body, "port"), Text(body, "password"), Number(body, "maxPlayers"))),
+                        Text(body, "world"), Number(body, "port"), Text(body, "password"), Number(body, "maxPlayers"), Flag(body, "debugMode"))),
                     "POST /api/start" => Do(() => relay.Start(Text(body, "world"))),
                     "POST /api/stop" => Do(relay.Stop),
                     "POST /api/quit" => Do(quit),
@@ -155,6 +155,7 @@ public class WebUi
                 port = int.TryParse(settings.directAddress.Split(':').Last(), out var port) ? port : 0,
                 settings.password,
                 settings.maxPlayers,
+                settings.debugMode,
                 owner = settings.colonyOwner
             };
         }),
@@ -223,6 +224,12 @@ public class WebUi
         value.ValueKind == JsonValueKind.String
             ? value.GetString()!
             : throw new UserException($"Die Angabe „{name}“ fehlt.");
+
+    private static bool Flag(JsonElement body, string name) =>
+        body.ValueKind == JsonValueKind.Object && body.TryGetProperty(name, out var value) &&
+        value.ValueKind is JsonValueKind.True or JsonValueKind.False
+            ? value.ValueKind == JsonValueKind.True
+            : throw new UserException($"Die Angabe „{name}“ muss ja oder nein sein.");
 
     private static int Number(JsonElement body, string name) =>
         body.ValueKind == JsonValueKind.Object && body.TryGetProperty(name, out var value) &&

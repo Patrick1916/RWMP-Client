@@ -52,10 +52,10 @@ public class RelayTest
         return path;
     }
 
-    private void CreateAndStart(string password = "")
+    private void CreateAndStart(string password = "", bool debugMode = false)
     {
         worlds.Create("Welt", MakeSave(), "Patrick");
-        worlds.SaveSettings("Welt", FreePort(), password, 4);
+        worlds.SaveSettings("Welt", FreePort(), password, 4, debugMode);
         relay.Start("Welt");
     }
 
@@ -179,6 +179,54 @@ public class RelayTest
         Assert.That(again.Loaded.Maps, Is.EqualTo(new[] { ColonyManager.IdsPerSlot }));
         Assert.That(again.Loaded.Cmds.Count(c => c.type == CommandType.ColonyTransfer), Is.EqualTo(1));
         Assert.That(Directory.GetFiles(dir, "*.zip", SearchOption.AllDirectories).Any(f => f.Contains("Backups")), Is.True);
+        Assert.That(errors, Is.Empty);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DebugMenuDependsOnSetting(bool allowed)
+    {
+        CreateAndStart(debugMode: allowed);
+        var patrick = Play("Patrick");
+        Assert.That(patrick.Loaded!.DebugMode, Is.EqualTo(allowed));
+
+        patrick.Do(c => c.Send(new ClientCommandPacket(CommandType.DebugTools, ScheduledCommand.Global, [1, 0, 0, 0])));
+        patrick.Do(c => c.Send(new ClientCommandPacket(CommandType.Sync, ScheduledCommand.Global, [1, 0, 0, 0])));
+        WaitFor(() => patrick.Received(CommandType.Sync).Count == 1, "commands arrived");
+        Assert.That(patrick.Received(CommandType.DebugTools), Has.Count.EqualTo(allowed ? 1 : 0));
+    }
+
+    [Test]
+    public void VisitorsWatchAndCommandOnTheOwnersMap()
+    {
+        const int settlement = 100_000_001, map = 100_000_002;
+
+        CreateAndStart();
+        var patrick = Play("Patrick");
+        var friend = Play("Freund");
+        friend.Do(c => c.Send(new ClientSetFactionPacket(friend.PlayerId, FriendFaction)));
+        friend.Do(c => c.SendFragmented(new ClientColonyStatePacket(StateOf(FriendFaction, "Freunde") with
+        {
+            settlements = [new ColonyWorldObject(settlement, 42, 0, "Heimat")]
+        }).Serialize()));
+        WaitFor(() => patrick.Received(CommandType.ColonyState).Count == 1, "Patrick sees the friend's colony");
+
+        patrick.Do(c => c.Send(new ClientColonyWatchPacket(settlement, true)));
+        WaitFor(() => { lock (friend.Watches) return friend.Watches.Contains(new(settlement, true)); }, "friend is watched");
+
+        // Bigger than a single packet
+        var data = Enumerable.Range(0, 300_000).Select(i => (byte)(i * 7)).ToArray();
+        friend.Do(c => c.SendFragmented(new ClientColonyViewPacket(settlement, ColonyViewKind.Map, data).Serialize()));
+        WaitFor(() => { lock (patrick.Views) return patrick.Views.Count == 1; }, "map arrives");
+        Assert.That(patrick.Views[0].data, Is.EqualTo(data));
+
+        patrick.Do(c => c.Send(new ClientCommandPacket(CommandType.Sync, map, [1, 0, 0, 0])));
+        WaitFor(() => friend.Received(CommandType.Sync).Count == 1, "order arrives");
+        Assert.That(friend.Received(CommandType.Sync)[0].factionId, Is.EqualTo(OwnerFaction));
+        Assert.That(patrick.Received(CommandType.Sync), Is.Empty);
+
+        Leave(friend);
+        WaitFor(() => { lock (patrick.Views) return patrick.Views.Last().kind == ColonyViewKind.OwnerLeft; }, "owner left");
         Assert.That(errors, Is.Empty);
     }
 

@@ -4,7 +4,9 @@ Externer Client für den Mod-Fork [RWMP-Desyncless](https://github.com/Patrick19
 
 Jeder Spieler berechnet in seinem Spiel nur seine eigene Kolonie. Der Client läuft außerhalb des Spiels und
 
-- verteilt, was die anderen wissen müssen: Siedlungen, Karawanen, Bedrohungen und verschickte Waren,
+- verteilt, was die anderen wissen müssen: Siedlungen, Camps, Karawanen, Bedrohungen und verschickte Waren,
+- überträgt die Karte eines Spielers live an andere, die gerade zuschauen,
+- bringt Karawanen und Shuttles auf die Karte des anderen und leitet dort ihre Befehle weiter,
 - speichert die Kolonie jedes Spielers, auch wenn sonst niemand online ist,
 - legt vor jedem Start eine Sicherung an und behält die letzten fünf.
 
@@ -24,6 +26,10 @@ Fertige Testversionen von Client und passender Mod liegen unter [Releases](https
 Nur eine Person startet den Client. Über das Internet muss bei ihr der Port (Standard: 30502, UDP) im Router freigegeben sein.
 
 Die Welten liegen unter `%LocalAppData%\RWMP-Client\worlds`, die Sicherungen dort jeweils im Ordner `Backups`. Eine Sicherung stellt man wieder her, indem man bei beendeter Welt den Inhalt von `Saved` durch den Inhalt der Zip-Datei ersetzt.
+
+### Debugmenü
+
+Beim Starten einer Welt lässt sich das Debugmenü für alle Spieler erlauben. Zusätzlich muss im Spiel der Entwicklermodus an sein. Die Einstellung gilt ab dem nächsten Start der Welt.
 
 ### Startoptionen
 

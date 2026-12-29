@@ -25,6 +25,8 @@
   .row + .row, .row + p, p + .row { margin-top: 12px; }
   label { display: grid; gap: 4px; font-size: .92rem; flex: 1 1 150px; min-width: 0; }
   label.wide { flex-basis: 100%; }
+  label.check { display: flex; align-items: center; gap: 8px; }
+  label.check input { width: auto; flex: none; }
   input, select { font: inherit; padding: 8px 10px; width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
   button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
   button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -72,6 +74,7 @@
         <label>Port (UDP) <input id="port" type="number" min="1" max="65535" required></label>
         <label>Passwort (optional) <input id="password" maxlength="100" autocomplete="off"></label>
         <label>Höchstens Spieler <input id="maxPlayers" type="number" min="1" max="21" required></label>
+        <label class="wide check"><input id="debugMode" type="checkbox"> Debugmenü für alle Spieler erlauben (Entwicklermodus muss im Spiel an sein)</label>
       </div>
       <div class="row"><button class="main">Starten</button></div>
     </form>
@@ -154,6 +157,7 @@ function fillSettings() {
   $("port").value = world.port;
   $("password").value = world.password;
   $("maxPlayers").value = world.maxPlayers;
+  $("debugMode").checked = world.debugMode;
 }
 
 function render() {
@@ -208,7 +212,7 @@ $("startForm").onsubmit = e => {
   e.preventDefault();
   const world = $("worldSelect").value;
   act(async () => {
-    await call("POST", "/api/settings", { world, port: +$("port").value, password: $("password").value, maxPlayers: +$("maxPlayers").value });
+    await call("POST", "/api/settings", { world, port: +$("port").value, password: $("password").value, maxPlayers: +$("maxPlayers").value, debugMode: $("debugMode").checked });
     await call("POST", "/api/start", { world });
   });
 };

@@ -7,7 +7,7 @@ using Multiplayer.Common.Networking.Packet;
 namespace RwmpClient.Tests;
 
 /// <summary>What a player's game receives when it loads its colony.</summary>
-public record LoadedColony(int FactionId, int Clock, int SentCmds, int Slot, bool Fresh, byte[] World, List<ScheduledCommand> Cmds, List<int> Maps);
+public record LoadedColony(int FactionId, int Clock, int SentCmds, int Slot, bool Fresh, byte[] World, List<ScheduledCommand> Cmds, List<int> Maps, bool DebugMode);
 
 /// <summary>
 /// Stands in for a player's game. Goes through the real joining process over the network, but doesn't simulate anything.
@@ -29,6 +29,8 @@ public class FakeGame : INetEventListener, IDisposable
     public MpDisconnectReason? Reason;
     public readonly List<ScheduledCommand> Cmds = [];
     public readonly List<string> Notifications = [];
+    public readonly List<ServerColonyWatchPacket> Watches = [];
+    public readonly List<ServerColonyViewPacket> Views = [];
 
     static FakeGame()
     {
@@ -143,6 +145,7 @@ public class FakeGame : INetEventListener, IDisposable
             var (faction, clock, sent) = (data.ReadInt32(), data.ReadInt32(), data.ReadInt32());
             data.ReadBool();
             if (!data.ReadBool()) throw new Exception("Colonies aren't separate");
+            var debugMode = data.ReadBool();
             var (slot, fresh, world) = (data.ReadInt32(), data.ReadBool(), data.ReadPrefixedBytes()!);
             data.ReadPrefixedBytes();
 
@@ -164,7 +167,7 @@ public class FakeGame : INetEventListener, IDisposable
 
             Game.ReceivedCmds = sent;
             Game.TickUntil = clock;
-            Game.Loaded = new LoadedColony(faction, clock, sent, slot, fresh, world, cmds, maps);
+            Game.Loaded = new LoadedColony(faction, clock, sent, slot, fresh, world, cmds, maps, debugMode);
 
             connection.ChangeState(ConnectionStateEnum.ClientPlaying);
             connection.Send(Packets.Client_WorldReady);
@@ -197,6 +200,20 @@ public class FakeGame : INetEventListener, IDisposable
         {
             lock (Game.Notifications)
                 Game.Notifications.Add($"{packet.key}:{string.Join(",", packet.args)}");
+        }
+
+        [TypedPacketHandler]
+        public void HandleWatch(ServerColonyWatchPacket packet)
+        {
+            lock (Game.Watches)
+                Game.Watches.Add(packet);
+        }
+
+        [TypedPacketHandler]
+        public void HandleView(ServerColonyViewPacket packet)
+        {
+            lock (Game.Views)
+                Game.Views.Add(packet);
         }
 
         [TypedPacketHandler]

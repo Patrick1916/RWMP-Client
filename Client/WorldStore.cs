@@ -17,6 +17,9 @@ public class WorldStore(string dataDir)
     private const string SaveFile = "save.zip";
     private const int BackupsToKeep = 5;
 
+    // Only what the players tell each other has changed since
+    private const int OldestReadableProtocol = 1058;
+
     private static readonly Regex NamePattern = new(@"^[\p{L}\p{N}_\- ]{1,40}$");
 
     // The settings are read and written through static state
@@ -132,7 +135,7 @@ public class WorldStore(string dataDir)
             throw new UserException($"Das ist kein lesbarer Multiplayer-Spielstand ({e.Message}).");
         }
 
-        if (info.protocol != MpVersion.Protocol)
+        if (info.protocol is < OldestReadableProtocol or > MpVersion.Protocol)
             throw new UserException(
                 $"Der Spielstand gehört zu einer anderen Version der Mod (Protokoll {info.protocol}, erwartet {MpVersion.Protocol}).");
 
@@ -154,7 +157,7 @@ public class WorldStore(string dataDir)
         return settings;
     }
 
-    public void SaveSettings(string name, int port, string password, int maxPlayers)
+    public void SaveSettings(string name, int port, string password, int maxPlayers, bool debugMode)
     {
         if (port is < 1 or > 65535)
             throw new UserException("Der Port muss zwischen 1 und 65535 liegen.");
@@ -168,6 +171,9 @@ public class WorldStore(string dataDir)
         settings.password = password;
         settings.hasPassword = password.Length > 0;
         settings.maxPlayers = maxPlayers;
+        settings.debugMode = debugMode;
+        // Nobody is the host here
+        settings.devModeScope = DevModeScope.Everyone;
         WriteSettings(ExistingDirOf(name), settings);
     }
 
