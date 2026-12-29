@@ -1,10 +1,14 @@
 name: Build
 
-# Only builds and tests. Releases are made by hand.
+# Builds and tests every push. A release is only published when the workflow is started by hand with a tag.
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Tag of the test release to publish, empty for none
+        required: false
 
 permissions:
   contents: read
@@ -53,3 +57,28 @@ jobs:
           name: RWMP-Desyncless-1.7
           path: package
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.release != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+
+      - run: |
+          (cd files/RWMP-Client-win-x64 && zip -r ../../RWMP-Client-win-x64.zip .)
+          (cd files/RWMP-Desyncless-1.7 && zip -r ../../RWMP-Desyncless-1.7.zip .)
+          unzip -l RWMP-Client-win-x64.zip
+          unzip -l RWMP-Desyncless-1.7.zip | grep -E 'About.xml|dll|LoadFolders'
+          gh release create "$TAG" RWMP-Client-win-x64.zip RWMP-Desyncless-1.7.zip \
+            --target "$GITHUB_SHA" --prerelease --title "Testversion $TAG" --notes-file .github/release-notes.md
