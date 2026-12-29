@@ -1,4 +1,4 @@
-**Testversion für RimWorld 1.7.** Automatische Tests laufen durch, im Spiel ist sie noch nicht getestet. Bitte nur mit einer neuen Welt ausprobieren, nicht mit eurem echten Spielstand.
+**Testversion für RimWorld 1.7.** Automatische Tests laufen durch, die neuen Funktionen sind im Spiel aber noch kaum getestet. Bitte nur mit einer neuen Welt ausprobieren, nicht mit eurem echten Spielstand.
 
 ## Mod: `RWMP-Desyncless-1.7.zip` (beide Spieler)
 
@@ -10,7 +10,12 @@
 
 Entpacken und `RWMP-Client.exe` starten, die Bedienung öffnet sich im Browser. Die Exe ist nicht signiert, deshalb kann Windows beim Start warnen. Wie es weitergeht, steht in der [Anleitung](https://github.com/Patrick1916/RWMP-Client#benutzen).
 
-## Neu
+## Neu in dieser Version
+
+- „Karte ansehen“ bricht nicht mehr ab, wenn ein Teil des Ladens scheitert. Die vielen Folgefehler sollten damit weg sein.
+- „Leute zurückrufen“ an der Siedlung oder dem Camp des anderen holt eigene Pawns zurück, auch ohne die Karte zu sehen.
+
+## Neu seit v0.2.0
 
 - Karte des anderen live ansehen: Siedlung oder Camp auf der Weltkarte anklicken, dann „Karte ansehen“
 - Karawanen und Shuttles zum anderen schicken und dort selbst steuern
