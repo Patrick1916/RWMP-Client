@@ -12,8 +12,9 @@ Entpacken und `RWMP-Client.exe` starten, die Bedienung öffnet sich im Browser. 
 
 ## Neu in dieser Version
 
-- „Karte ansehen“ bricht nicht mehr ab, wenn ein Teil des Ladens scheitert. Die vielen Folgefehler sollten damit weg sein.
-- „Leute zurückrufen“ an der Siedlung oder dem Camp des anderen holt eigene Pawns zurück, auch ohne die Karte zu sehen.
+- „Karte ansehen“: Der Auslöser für den Abbruch ist behoben. Die Beleuchtung wurde berechnet, bevor die Karte zum ersten Mal gezeichnet war.
+- Leichen und Shuttles werden mit allen Daten übertragen, statt beim Zuschauer als fehlerhaft zu erscheinen.
+- Siedlungen ohne Namen heißen beim anderen jetzt wie die Fraktion.
 
 ## Neu seit v0.2.0
 
