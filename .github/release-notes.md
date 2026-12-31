@@ -12,6 +12,16 @@ Entpacken und `RWMP-Client.exe` starten, die Bedienung öffnet sich im Browser. 
 
 ## Neu in dieser Version
 
+**Mod (beide Spieler) und Client müssen zusammen aktualisiert werden.**
+
+- Pawns gehen auf dem Rückflug vom anderen Spieler nicht mehr verloren.
+- Die Karte des anderen lässt sich nicht mehr nur auf der eigenen Seite verändern. Das Entfernen von Verletzungen im Gesundheitsfenster (Debugmodus) führt jetzt der Besitzer der Karte aus, andere solche Eingriffe werden abgelehnt.
+- Pawns bewegen sich beim Zuschauen flüssig.
+- Waffen in der Hand, Zielen und Nahkampfschläge sind beim Zuschauen zu sehen.
+- Beim Flug zum anderen lässt sich der Landeplatz auf dessen Karte wählen. Mit Q und E wird gedreht.
+
+## Neu in v0.2.9
+
 **Mod und Client sind neu.** Mit der Mod und dem Client aus v0.2.8 passt beides weiterhin zusammen.
 
 - Die Version steht jetzt im Hauptmenü unten links, im Spiel rechts oben unter dem Chat-Knopf und im Client neben dem Titel.
