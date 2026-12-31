@@ -12,9 +12,17 @@ Entpacken und `RWMP-Client.exe` starten, die Bedienung öffnet sich im Browser. 
 
 ## Neu in dieser Version
 
-- „Karte ansehen“: Der Auslöser für den Abbruch ist behoben. Die Beleuchtung wurde berechnet, bevor die Karte zum ersten Mal gezeichnet war.
-- Leichen und Shuttles werden mit allen Daten übertragen, statt beim Zuschauer als fehlerhaft zu erscheinen.
-- Siedlungen ohne Namen heißen beim anderen jetzt wie die Fraktion.
+- Neue Kolonien beginnen mit einem frischen Stand der DLCs: eigener Monolith und eigenes Anomaly-Level, eigene Mechanoiden-Bosse und Chip-Analysen, eigene Abklingzeiten.
+- Jede neue Kolonie folgt ihrem eigenen Szenario, samt dessen Quests und Ereignissen.
+- Gravships: Bei asynchroner Zeit springt die Uhr nach dem Landen nicht mehr. Besucher, die beim Abflug nicht an Bord sind, kehren als Karawane zurück. Wer dem anderen beim Landen zusieht, wird nicht mehr selbst nach dem Landeplatz gefragt.
+
+Die Änderungen für neue Kolonien greifen nur, wenn der zweite Spieler seine Kolonie mit dieser Version gründet.
+
+## Neu in v0.2.2
+
+- „Karte ansehen“ sollte nicht mehr abbrechen.
+- Leichen und Shuttles werden mit allen Daten übertragen.
+- Siedlungen ohne Namen heißen beim anderen wie die Fraktion.
 
 ## Neu seit v0.2.0
 
@@ -28,6 +36,7 @@ Beide Spieler und der Client brauchen diese Version. Bestehende Testwelten lasse
 
 ## Noch nicht möglich
 
+- Eigene Ideologie frei zusammenstellen: Der zweite Spieler wählt aus den Vorlagen, dazu Struktur und Stile
 - Handelsfenster zwischen Spielern, Waren lassen sich aber verschicken
 - Besuche, während der andere offline ist
 - Spielstände aufteilen, in denen schon beide Kolonien liegen
