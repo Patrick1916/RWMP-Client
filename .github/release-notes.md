@@ -12,6 +12,14 @@ Entpacken und `RWMP-Client.exe` starten, die Bedienung öffnet sich im Browser. 
 
 ## Neu in dieser Version
 
+**Mod und Client sind neu.** Mit der Mod und dem Client aus v0.2.8 passt beides weiterhin zusammen.
+
+- Die Version steht jetzt im Hauptmenü unten links, im Spiel rechts oben unter dem Chat-Knopf und im Client neben dem Titel.
+- Passen Mod und Server nicht zusammen, nennt die Meldung die Versionen von beiden und was zu tun ist.
+- Läuft beim Start noch ein alter Client, warnt der neue und kann den alten beenden. Vorher öffnete sich einfach die Seite des alten.
+
+## Neu in v0.2.8
+
 **Bitte die Mod bei beiden Spielern aktualisieren.** Der Client ist unverändert.
 
 - Pawns funktionieren nach der Ankunft beim anderen Spieler wieder. Vorher fehlte ihnen die Auftragsliste, was ständig Fehler auslöste. Schon angekommene Pawns werden beim Laden repariert.

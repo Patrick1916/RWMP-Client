@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Multiplayer.Common;
 
 namespace RwmpClient;
 
@@ -152,6 +153,8 @@ public class WebUi
 
     private async Task<object> State() => new
     {
+        version = MpVersion.Version,
+        protocol = MpVersion.Protocol,
         running = relay.Running,
         world = relay.World,
         port = relay.Port,

@@ -16,6 +16,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Shown by the mod and the client
+      RwmpRelease: ${{ inputs.release }}
     steps:
       - uses: actions/checkout@v4
         with:

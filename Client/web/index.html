@@ -45,7 +45,7 @@
 <body>
 <main>
   <header>
-    <h1>RWMP-Client</h1>
+    <h1>RWMP-Client <span id="version" class="muted"></span></h1>
     <button id="quit">Client beenden</button>
   </header>
   <p id="error" class="error" role="alert" hidden></p>
@@ -238,6 +238,7 @@ function render() {
   ]);
   $("savePathRow").hidden = $("save").value !== "";
 
+  $("version").textContent = state.version;
   const log = $("log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 10;
   log.textContent = state.log.join("\n");
   if (atEnd) log.scrollTop = log.scrollHeight;
