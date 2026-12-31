@@ -12,6 +12,15 @@ Entpacken und `RWMP-Client.exe` starten, die Bedienung öffnet sich im Browser. 
 
 ## Neu in dieser Version
 
+**Bitte die Mod bei beiden Spielern aktualisieren.** Der Client ist unverändert.
+
+- Pawns funktionieren nach der Ankunft beim anderen Spieler wieder. Vorher fehlte ihnen die Auftragsliste, was ständig Fehler auslöste. Schon angekommene Pawns werden beim Laden repariert.
+- Shuttles nehmen alle ihre Daten mit zum anderen Spieler und zurück.
+- Wer aus einem Shuttle aussteigt, erscheint beim Zuschauer nicht mehr doppelt.
+- Harmlose gelbe Warnungen beim Übertragen von Pawns und Karten sind weg.
+
+## Neu in v0.2.7
+
 **Nur der Client ist neu. Wer die Mod aus v0.2.6-test8 hat, muss sie nicht aktualisieren.**
 
 - Der Client zeigt alle Fraktionen mit ihren Spielernamen und auf wen gerade gewartet wird.
