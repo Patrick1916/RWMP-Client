@@ -74,6 +74,13 @@ public class WorldStore(string dataDir)
             : throw new UserException($"Die Welt „{name}“ gibt es nicht.");
     }
 
+    public static void CheckUsername(string username)
+    {
+        if (username.Length is < MultiplayerServer.MinUsernameLength or > MultiplayerServer.MaxUsernameLength ||
+            !MultiplayerServer.UsernamePattern.IsMatch(username))
+            throw new UserException("Bitte den Spielernamen genau so angeben, wie er im Multiplayer-Menü steht.");
+    }
+
     public void Create(string name, string savePath, string owner)
     {
         var dir = DirOf(name);
@@ -81,9 +88,7 @@ public class WorldStore(string dataDir)
             throw new UserException($"Die Welt „{name}“ gibt es schon.");
 
         owner = owner.Trim();
-        if (owner.Length is < MultiplayerServer.MinUsernameLength or > MultiplayerServer.MaxUsernameLength ||
-            !MultiplayerServer.UsernamePattern.IsMatch(owner))
-            throw new UserException("Bitte den Spielernamen genau so angeben, wie er im Multiplayer-Menü steht.");
+        CheckUsername(owner);
 
         var info = ReadSave(savePath);
 
@@ -175,6 +180,15 @@ public class WorldStore(string dataDir)
         settings.waitForEveryone = waitForEveryone;
         // Nobody is the host here
         settings.devModeScope = DevModeScope.Everyone;
+        WriteSettings(ExistingDirOf(name), settings);
+    }
+
+    public void SaveColonyOwner(string name, string owner)
+    {
+        var settings = LoadSettings(name);
+        if (settings.colonyOwner == owner) return;
+
+        settings.colonyOwner = owner;
         WriteSettings(ExistingDirOf(name), settings);
     }
 

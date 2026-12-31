@@ -222,6 +222,34 @@ public class RelayTest
     }
 
     [Test]
+    public async Task ColoniesCanBeReassignedAndRemoved()
+    {
+        CreateAndStart();
+        var typo = Play("Patrik"); // Not the owner's name
+        WaitFor(() => typo.Received(CommandType.ColonyPause).Count > 0 || relay.Status().Result.Any(s => s.Missing), "waiting");
+        var status = await relay.Status();
+        Assert.That(status.Select(s => (s.Player, s.Slot, s.Missing)), Is.EqualTo(new[] { ("Patrick", 0, true), ("Patrik", 1, true) }));
+
+        await relay.Assign(0, "Patrik");
+        WaitFor(() => typo.Disconnected, "has to join again");
+        Assert.That(Play("Patrik").Loaded!.FactionId, Is.EqualTo(OwnerFaction));
+
+        Assert.That((await relay.Status()).Select(s => (s.Player, s.Slot)), Is.EqualTo(new[] { ("Patrik", 0), ("Patrick", 1) }));
+        await relay.Remove(1);
+
+        // Still the same after a restart
+        relay.Stop();
+        relay.Start("Welt");
+        Assert.That((await relay.Status()).Select(s => (s.Player, s.Slot)), Is.EqualTo(new[] { ("Patrik", 0) }));
+        Assert.That(Play("Patrik").Loaded!.FactionId, Is.EqualTo(OwnerFaction));
+        Assert.That(Directory.GetFiles(dir, "1_Patrick.dat", SearchOption.AllDirectories).Single(), Does.Contain("removed_colonies"));
+
+        Assert.ThrowsAsync<UserException>(() => relay.Remove(1));
+        Assert.ThrowsAsync<UserException>(() => relay.Assign(0, "a b"));
+        Assert.That(errors, Is.Empty);
+    }
+
+    [Test]
     public void VisitorsWatchAndCommandOnTheOwnersMap()
     {
         const int settlement = 100_000_001, map = 100_000_002;

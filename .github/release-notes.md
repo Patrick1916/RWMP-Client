@@ -12,6 +12,14 @@ Entpacken und `RWMP-Client.exe` starten, die Bedienung öffnet sich im Browser. 
 
 ## Neu in dieser Version
 
+**Nur der Client ist neu. Wer die Mod aus v0.2.6-test8 hat, muss sie nicht aktualisieren.**
+
+- Der Client zeigt alle Fraktionen mit ihren Spielernamen und auf wen gerade gewartet wird.
+- Fraktionen lassen sich einem anderen Spielernamen zuordnen.
+- Spielernamen lassen sich entfernen. Die Kolonie verschwindet dann aus der Welt, ihre Datei bleibt aufgehoben.
+
+## Neu in v0.2.6
+
 - Giftspeier, Wettermanipulatoren und ähnliche Orte treffen auch die Kolonie des anderen, wenn sie im Umkreis liegt. Er sieht den Ort auf seiner Weltkarte und bekommt eine Nachricht. Wird der Ort zerstört, endet der Effekt bei beiden. Die Mission hat weiterhin nur ein Spieler.
 
 ## Neu in v0.2.5

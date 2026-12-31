@@ -100,6 +100,8 @@ public class WebUi
                         Text(body, "world"), Number(body, "port"), Text(body, "password"), Number(body, "maxPlayers"), Flag(body, "debugMode"),
                         Flag(body, "waitForEveryone"))),
                     "POST /api/start" => Do(() => relay.Start(Text(body, "world"))),
+                    "POST /api/assign" => await Do(relay.Assign(Number(body, "slot"), Text(body, "player"))),
+                    "POST /api/remove" => await Do(relay.Remove(Number(body, "slot"))),
                     "POST /api/stop" => Do(relay.Stop),
                     "POST /api/quit" => Do(quit),
                     _ => null
@@ -139,6 +141,12 @@ public class WebUi
     private static object Do(Action action)
     {
         action();
+        return new { ok = true };
+    }
+
+    private static async Task<object> Do(Task task)
+    {
+        await task;
         return new { ok = true };
     }
 

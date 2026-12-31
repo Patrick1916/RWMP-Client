@@ -31,6 +31,10 @@ Die Welten liegen unter `%LocalAppData%\RWMP-Client\worlds`, die Sicherungen dor
 
 Solange ein Spieler mit eigener Kolonie nicht verbunden ist, noch lädt oder seine Kolonie erst gründet, steht die Zeit bei allen anderen still. Bauen und Befehle geben geht trotzdem. Das lässt sich beim Starten einer Welt abschalten, zum Beispiel wenn jemand nicht mehr mitspielt.
 
+### Spieler verwalten
+
+Solange eine Welt läuft, zeigt der Client alle Fraktionen mit ihren Spielernamen. Dort lässt sich eine Fraktion einem anderen Spielernamen zuordnen. Hat dieser schon eine, werden die beiden getauscht. „Entfernen“ nimmt einen Spieler samt Kolonie aus der Welt. Die Datei der Kolonie bleibt im Ordner der Welt unter `Saved/removed_colonies` liegen.
+
 ### Debugmenü
 
 Beim Starten einer Welt lässt sich das Debugmenü für alle Spieler erlauben. Zusätzlich muss im Spiel der Entwicklermodus an sein. Die Einstellung gilt ab dem nächsten Start der Welt.

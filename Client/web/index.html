@@ -60,10 +60,21 @@
   <section id="colonyBox" hidden>
     <h2>Kolonien</h2>
     <p id="noColonies" class="muted">Noch hat sich niemand verbunden.</p>
+    <p id="waiting" class="error" hidden></p>
     <div class="table"><table id="colonies" hidden>
-      <thead><tr><th>Spieler</th><th>Status</th><th>Fraktion</th><th>Siedlungen</th><th>Karawanen</th><th>Laufzeit</th></tr></thead>
+      <thead><tr><th>Spieler</th><th>Status</th><th>Fraktion</th><th>Siedlungen</th><th>Karawanen</th><th>Laufzeit</th><th></th></tr></thead>
       <tbody></tbody>
     </table></div>
+    <form id="assignForm" hidden>
+      <h2 style="margin-top:20px">Fraktion einem Spieler zuordnen</h2>
+      <div class="row">
+        <label>Fraktion <select id="assignColony"></select></label>
+        <label>Neuer Spielername <input id="assignPlayer" list="players" maxlength="15" autocomplete="off" required></label>
+        <datalist id="players"></datalist>
+        <button class="main">Zuordnen</button>
+      </div>
+      <p class="muted">Der Name muss genau so geschrieben sein wie im Multiplayer-Menü. Hat der Spieler schon eine Fraktion, werden die beiden getauscht. Wer betroffen und verbunden ist, muss neu beitreten.</p>
+    </form>
   </section>
 
   <section id="startBox" hidden>
@@ -152,6 +163,18 @@ function cell(text, className) {
   return td;
 }
 
+const playerOf = c => c.player || "niemand";
+const factionOf = c => c.faction || (!c.founded ? "noch nicht gegründet" : c.playedHours ? "Fraktion " + (c.slot + 1) : "Kolonie aus dem Spielstand");
+
+function removeColony(c) {
+  const what = c.founded
+    ? "Die Fraktion „" + factionOf(c) + "“ verschwindet damit aus der Welt" + (c.settlements.length ? ", mitsamt " + c.settlements.join(", ") : "") + "."
+    : "Dieser Spieler hat noch keine Kolonie, es geht nichts verloren.";
+  if (!confirm("„" + playerOf(c) + "“ wirklich entfernen?\n\n" + what +
+    (c.founded ? "\n\nWillst du die Kolonie behalten, ordne sie stattdessen einem anderen Spielernamen zu." : ""))) return;
+  act(() => call("POST", "/api/remove", { slot: c.slot }));
+}
+
 function fillSettings() {
   const world = state.worlds.find(w => w.name === $("worldSelect").value);
   if (!world) return;
@@ -178,13 +201,31 @@ function render() {
 
     $("noColonies").hidden = state.colonies.length > 0;
     $("colonies").hidden = !state.colonies.length;
-    $("colonies").tBodies[0].replaceChildren(...state.colonies.map(c => {
+    $("assignForm").hidden = !state.colonies.length;
+    setOptions($("assignColony"), state.colonies.map(c => [String(c.slot), factionOf(c) + " (" + playerOf(c) + ")"]));
+    $("players").replaceChildren(...state.colonies.filter(c => c.player).map(c => new Option(c.player)));
+
+    const missing = state.colonies.filter(c => c.missing);
+    $("waiting").hidden = !missing.length;
+    $("waiting").textContent = "Die Zeit steht still, bis alle da sind. Es fehlt: " + missing.map(playerOf).join(", ") +
+      ". Spielt jemand davon nicht mehr mit, kannst du den Namen hier entfernen.";
+
+    // Replacing a button while it's being pressed would lose the click
+    const rows = JSON.stringify(state.colonies);
+    if ($("colonies").dataset.key !== rows) $("colonies").dataset.key = rows, $("colonies").tBodies[0].replaceChildren(...state.colonies.map(c => {
       const tr = document.createElement("tr");
       const status = c.online ? "online" : c.loading ? "lädt" : "offline";
       tr.append(
-        cell(c.player), cell(status, c.online ? "on" : ""), cell(c.faction || (c.founded ? "–" : "noch nicht gegründet")),
+        cell(playerOf(c)), cell(status, c.online ? "on" : c.missing ? "error" : ""), cell(factionOf(c)),
         cell(c.settlements.join(", ") || "–"), cell(c.caravans),
         cell(c.playedHours.toLocaleString("de", { maximumFractionDigits: 1 }) + " h"));
+      const remove = document.createElement("button");
+      remove.textContent = "Entfernen";
+      remove.disabled = busy;
+      remove.onclick = () => removeColony(c);
+      const td = document.createElement("td");
+      td.append(remove);
+      tr.append(td);
       return tr;
     }));
   }
@@ -226,6 +267,13 @@ $("createForm").onsubmit = e => {
     await refresh();
     $("worldSelect").value = name;
     fillSettings();
+  });
+};
+$("assignForm").onsubmit = e => {
+  e.preventDefault();
+  act(async () => {
+    await call("POST", "/api/assign", { slot: +$("assignColony").value, player: $("assignPlayer").value.trim() });
+    $("assignPlayer").value = "";
   });
 };
 $("stop").onclick = () => act(() => call("POST", "/api/stop"));
