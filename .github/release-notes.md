@@ -12,6 +12,19 @@ Entpacken und `RWMP-Client.exe` starten, die Bedienung öffnet sich im Browser. 
 
 ## Neu in dieser Version
 
+Übernommene Korrekturen für Fehler der ursprünglichen Multiplayer-Mod:
+
+- Raids wachsen nicht mehr zu schnell an, und angenommene Quests laufen bei asynchroner Zeit nicht mehr doppelt so schnell.
+- Rituale: Rollen lassen sich in normalen und psychischen Ritualen richtig zuweisen. Die eigene Ideologie bekommt ihre Feste.
+- Befehle für Dinge aus Landekapseln (zum Beispiel die Startwaffen) kommen an.
+- Sehr große Flächen und Auswahlen funktionieren.
+- Abklingzeiten passen nach dem Wechsel zwischen Karte und Weltkarte.
+- Beziehungen zu NPC-Fraktionen erholen sich wieder mit der Zeit.
+- Gravships starten und landen mit der Zeit ihrer Karte. Danach wird die Kolonie automatisch gespeichert.
+- Der Hungeralarm für Tiere stimmt auch bei asynchroner Zeit.
+
+## Neu in v0.2.4
+
 - Nur gemeinsam spielen: Fehlt ein Spieler mit eigener Kolonie, steht die Zeit auch beim anderen still, bis beide da sind. Das gilt auch, während jemand lädt oder seine Kolonie gründet. Oben im Bild steht, auf wen gewartet wird. Bauen und Befehle geben geht trotzdem.
 - Der Schalter dafür ist beim Starten der Welt im Client und beim Hosten im Spiel, standardmäßig an.
 
