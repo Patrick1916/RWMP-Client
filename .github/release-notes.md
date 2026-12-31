@@ -12,6 +12,10 @@ Entpacken und `RWMP-Client.exe` starten, die Bedienung öffnet sich im Browser. 
 
 ## Neu in dieser Version
 
+- Giftspeier, Wettermanipulatoren und ähnliche Orte treffen auch die Kolonie des anderen, wenn sie im Umkreis liegt. Er sieht den Ort auf seiner Weltkarte und bekommt eine Nachricht. Wird der Ort zerstört, endet der Effekt bei beiden. Die Mission hat weiterhin nur ein Spieler.
+
+## Neu in v0.2.5
+
 Übernommene Korrekturen für Fehler der ursprünglichen Multiplayer-Mod:
 
 - Raids wachsen nicht mehr zu schnell an, und angenommene Quests laufen bei asynchroner Zeit nicht mehr doppelt so schnell.
