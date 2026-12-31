@@ -157,7 +157,7 @@ public class WorldStore(string dataDir)
         return settings;
     }
 
-    public void SaveSettings(string name, int port, string password, int maxPlayers, bool debugMode)
+    public void SaveSettings(string name, int port, string password, int maxPlayers, bool debugMode, bool waitForEveryone)
     {
         if (port is < 1 or > 65535)
             throw new UserException("Der Port muss zwischen 1 und 65535 liegen.");
@@ -172,6 +172,7 @@ public class WorldStore(string dataDir)
         settings.hasPassword = password.Length > 0;
         settings.maxPlayers = maxPlayers;
         settings.debugMode = debugMode;
+        settings.waitForEveryone = waitForEveryone;
         // Nobody is the host here
         settings.devModeScope = DevModeScope.Everyone;
         WriteSettings(ExistingDirOf(name), settings);

@@ -27,6 +27,10 @@ Nur eine Person startet den Client. Über das Internet muss bei ihr der Port (St
 
 Die Welten liegen unter `%LocalAppData%\RWMP-Client\worlds`, die Sicherungen dort jeweils im Ordner `Backups`. Eine Sicherung stellt man wieder her, indem man bei beendeter Welt den Inhalt von `Saved` durch den Inhalt der Zip-Datei ersetzt.
 
+### Nur gemeinsam spielen
+
+Solange ein Spieler mit eigener Kolonie nicht verbunden ist, noch lädt oder seine Kolonie erst gründet, steht die Zeit bei allen anderen still. Bauen und Befehle geben geht trotzdem. Das lässt sich beim Starten einer Welt abschalten, zum Beispiel wenn jemand nicht mehr mitspielt.
+
 ### Debugmenü
 
 Beim Starten einer Welt lässt sich das Debugmenü für alle Spieler erlauben. Zusätzlich muss im Spiel der Entwicklermodus an sein. Die Einstellung gilt ab dem nächsten Start der Welt.

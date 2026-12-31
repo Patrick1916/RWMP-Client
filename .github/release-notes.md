@@ -12,6 +12,11 @@ Entpacken und `RWMP-Client.exe` starten, die Bedienung öffnet sich im Browser. 
 
 ## Neu in dieser Version
 
+- Nur gemeinsam spielen: Fehlt ein Spieler mit eigener Kolonie, steht die Zeit auch beim anderen still, bis beide da sind. Das gilt auch, während jemand lädt oder seine Kolonie gründet. Oben im Bild steht, auf wen gewartet wird. Bauen und Befehle geben geht trotzdem.
+- Der Schalter dafür ist beim Starten der Welt im Client und beim Hosten im Spiel, standardmäßig an.
+
+## Neu in v0.2.3
+
 - Neue Kolonien beginnen mit einem frischen Stand der DLCs: eigener Monolith und eigenes Anomaly-Level, eigene Mechanoiden-Bosse und Chip-Analysen, eigene Abklingzeiten.
 - Jede neue Kolonie folgt ihrem eigenen Szenario, samt dessen Quests und Ereignissen.
 - Gravships: Bei asynchroner Zeit springt die Uhr nach dem Landen nicht mehr. Besucher, die beim Abflug nicht an Bord sind, kehren als Karawane zurück. Wer dem anderen beim Landen zusieht, wird nicht mehr selbst nach dem Landeplatz gefragt.

@@ -97,7 +97,8 @@ public class WebUi
                     "GET /api/state" => await State(),
                     "POST /api/create" => Do(() => worlds.Create(Text(body, "name").Trim(), Text(body, "save"), Text(body, "owner"))),
                     "POST /api/settings" => Do(() => worlds.SaveSettings(
-                        Text(body, "world"), Number(body, "port"), Text(body, "password"), Number(body, "maxPlayers"), Flag(body, "debugMode"))),
+                        Text(body, "world"), Number(body, "port"), Text(body, "password"), Number(body, "maxPlayers"), Flag(body, "debugMode"),
+                        Flag(body, "waitForEveryone"))),
                     "POST /api/start" => Do(() => relay.Start(Text(body, "world"))),
                     "POST /api/stop" => Do(relay.Stop),
                     "POST /api/quit" => Do(quit),
@@ -156,6 +157,7 @@ public class WebUi
                 settings.password,
                 settings.maxPlayers,
                 settings.debugMode,
+                settings.waitForEveryone,
                 owner = settings.colonyOwner
             };
         }),

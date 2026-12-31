@@ -52,10 +52,10 @@ public class RelayTest
         return path;
     }
 
-    private void CreateAndStart(string password = "", bool debugMode = false)
+    private void CreateAndStart(string password = "", bool debugMode = false, bool waitForEveryone = true)
     {
         worlds.Create("Welt", MakeSave(), "Patrick");
-        worlds.SaveSettings("Welt", FreePort(), password, 4, debugMode);
+        worlds.SaveSettings("Welt", FreePort(), password, 4, debugMode, waitForEveryone);
         relay.Start("Welt");
     }
 
@@ -194,6 +194,31 @@ public class RelayTest
         patrick.Do(c => c.Send(new ClientCommandPacket(CommandType.Sync, ScheduledCommand.Global, [1, 0, 0, 0])));
         WaitFor(() => patrick.Received(CommandType.Sync).Count == 1, "commands arrived");
         Assert.That(patrick.Received(CommandType.DebugTools), Has.Count.EqualTo(allowed ? 1 : 0));
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void TimeStopsWhileSomebodyIsMissing(bool waitForEveryone)
+    {
+        CreateAndStart(waitForEveryone: waitForEveryone);
+        var patrick = Play("Patrick");
+        List<string> Pauses() => patrick.Received(CommandType.ColonyPause)
+            .Select(c => new ByteReader(c.data).ReadString()).ToList();
+        WaitFor(() => Pauses().Count == 1, "Patrick knows that nobody is missing");
+
+        var friend = Play("Freund");
+        friend.Do(c => c.Send(new ClientSetFactionPacket(friend.PlayerId, FriendFaction)));
+        Thread.Sleep(300);
+        friend.Dispose();
+        if (waitForEveryone)
+            WaitFor(() => Pauses().Last() == "Freund", "Patrick waits");
+        else
+            Thread.Sleep(300);
+        Assert.That(Pauses().Last(), Is.EqualTo(waitForEveryone ? "Freund" : ""));
+
+        Play("Freund");
+        WaitFor(() => Pauses().Last() == "", "Patrick goes on");
+        Assert.That(errors, Is.Empty);
     }
 
     [Test]

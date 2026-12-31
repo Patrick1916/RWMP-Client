@@ -74,6 +74,7 @@
         <label>Port (UDP) <input id="port" type="number" min="1" max="65535" required></label>
         <label>Passwort (optional) <input id="password" maxlength="100" autocomplete="off"></label>
         <label>Höchstens Spieler <input id="maxPlayers" type="number" min="1" max="21" required></label>
+        <label class="wide check"><input id="waitForEveryone" type="checkbox"> Nur gemeinsam spielen: Zeit anhalten, solange jemand mit eigener Kolonie fehlt</label>
         <label class="wide check"><input id="debugMode" type="checkbox"> Debugmenü für alle Spieler erlauben (Entwicklermodus muss im Spiel an sein)</label>
       </div>
       <div class="row"><button class="main">Starten</button></div>
@@ -158,6 +159,7 @@ function fillSettings() {
   $("password").value = world.password;
   $("maxPlayers").value = world.maxPlayers;
   $("debugMode").checked = world.debugMode;
+  $("waitForEveryone").checked = world.waitForEveryone;
 }
 
 function render() {
@@ -212,7 +214,7 @@ $("startForm").onsubmit = e => {
   e.preventDefault();
   const world = $("worldSelect").value;
   act(async () => {
-    await call("POST", "/api/settings", { world, port: +$("port").value, password: $("password").value, maxPlayers: +$("maxPlayers").value, debugMode: $("debugMode").checked });
+    await call("POST", "/api/settings", { world, port: +$("port").value, password: $("password").value, maxPlayers: +$("maxPlayers").value, debugMode: $("debugMode").checked, waitForEveryone: $("waitForEveryone").checked });
     await call("POST", "/api/start", { world });
   });
 };
